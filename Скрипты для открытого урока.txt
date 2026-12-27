@@ -1,0 +1,52 @@
+--############### Этот скрипт внутри монеты
+
+local coin = script.Parent
+local taken = false
+coin.Touched:Connect(function(hit)
+	if taken then return end
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if player then
+		taken = true
+		player.leaderstats.Coins.Value += 1
+		coin.Transparency = 1
+		coin.CanTouch = false
+		task.wait(5)
+		coin.Transparency = 0
+		coin.CanTouch = true
+		taken = false
+	end
+end)
+
+
+
+--############### Этот скрипт внутри ServerScriptService
+
+game.Players.PlayerAdded:Connect(function(player)
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	stats.Parent = player
+
+	local coins = Instance.new("IntValue")
+	coins.Name = "Coins"
+	coins.Value = 0
+	coins.Parent = stats
+end)
+
+
+--############### Этот скрипт внутри убивающего блока
+
+local part = script.Parent
+local debounce = {}
+part.Touched:Connect(function(hit)
+	local character = hit.Parent
+	if not character then return end
+
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 and not debounce[character] then
+		debounce[character] = true
+		humanoid.Health = 0
+		task.delay(0.5, function()
+			debounce[character] = nil
+		end)
+	end
+end)
